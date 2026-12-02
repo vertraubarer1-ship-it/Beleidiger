@@ -9,400 +9,233 @@
   <title>Schlaumeier KI</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    :root{
-      --bg:#0d0d0d;--surface:#161616;--surface2:#1f1f1f;
-      --accent:#ff4444;--text:#e0e0e0;--muted:#555;--green:#2ecc71;
-    }
-    body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-      height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
-    #header{padding:14px 18px 10px;border-bottom:1px solid #1f1f1f;display:flex;align-items:center;gap:10px;flex-shrink:0}
-    #header h1{font-size:1.1rem;color:var(--accent)}
-    #status{font-size:0.7rem;color:var(--muted);margin-left:auto;text-align:right;line-height:1.4}
-    #status span{display:block}
-    #statusDot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;margin-top:2px}
-    #statusDot.ready{background:var(--green)}
-    #statusDot.loading{background:#f0a500;animation:pulse 1s infinite}
-    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
-    #loadBar{height:3px;background:#1a1a1a;flex-shrink:0}
-    #loadFill{height:100%;background:var(--accent);width:0%;transition:width 0.3s}
+    :root{--bg:#0d0d0d;--s2:#1f1f1f;--acc:#ff4444;--txt:#e0e0e0;--mut:#555;--grn:#2ecc71}
+    body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+    #hdr{padding:14px 18px 10px;border-bottom:1px solid #1f1f1f;display:flex;align-items:center;gap:10px;flex-shrink:0}
+    #hdr h1{font-size:1.1rem;color:var(--acc)}
+    #dot{width:8px;height:8px;border-radius:50%;background:var(--mut);flex-shrink:0}
+    #dot.ready{background:var(--grn)}
+    #dot.load{background:#f0a500;animation:pulse 1s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    #stxt{font-size:.75rem;color:var(--mut);margin-left:auto}
+    #prog{height:3px;background:#1a1a1a;flex-shrink:0}
+    #fill{height:100%;background:var(--acc);width:0%;transition:width .3s}
     #chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-    .msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:0.9rem;line-height:1.5;word-break:break-word}
-    .msg.user{background:#1e1e2e;align-self:flex-end;border-bottom-right-radius:4px}
-    .msg.bot{background:var(--surface2);align-self:flex-start;border-bottom-left-radius:4px;color:#e8e8e8}
-    .msg.bot .name{font-size:0.65rem;color:var(--accent);margin-bottom:4px;font-weight:700;letter-spacing:0.5px}
-    .msg.sys{background:transparent;color:var(--muted);font-size:0.75rem;align-self:center;text-align:center}
-    #inputArea{padding:12px 14px;border-top:1px solid #1f1f1f;display:flex;flex-direction:column;
-      align-items:center;gap:10px;flex-shrink:0;
-      padding-bottom:max(16px, env(safe-area-inset-bottom))}
-    #transcript{font-size:0.85rem;color:var(--muted);min-height:18px;text-align:center;font-style:italic}
-    #textRow{display:flex;gap:8px;width:100%;max-width:420px}
-    #textInput{flex:1;background:var(--surface2);border:1px solid #2a2a2a;border-radius:22px;
-      color:var(--text);padding:10px 16px;font-size:0.9rem;outline:none;}
-    #textInput:focus{border-color:var(--accent)}
-    #textInput:disabled{opacity:0.4}
-    #sendTxt{background:var(--accent);border:none;border-radius:50%;width:40px;height:40px;
-      color:#fff;font-size:1rem;cursor:pointer;flex-shrink:0}
-    #sendTxt:disabled{background:#2a2a2a;color:#555;cursor:default}
-    #micBtn{width:auto;padding:0 24px;height:52px;border-radius:26px;border:2px solid var(--accent);
-      background:var(--surface2);color:#fff;font-size:2rem;cursor:pointer;
-      display:flex;align-items:center;justify-content:center;
-      transition:all 0.2s;box-shadow:0 0 0 0 rgba(255,68,68,0)}
-    #micBtn:disabled{border-color:#2a2a2a;color:#555;cursor:default}
-    #micBtn.listening{background:var(--accent);box-shadow:0 0 0 12px rgba(255,68,68,0.15);animation:ripple 1.2s infinite}
-    #micBtn.speaking{border-color:#f0a500;box-shadow:0 0 0 12px rgba(240,165,0,0.15)}
-    @keyframes ripple{0%,100%{box-shadow:0 0 0 0 rgba(255,68,68,0.3)}50%{box-shadow:0 0 0 18px rgba(255,68,68,0)}}
-    .typing{display:flex;gap:5px;align-items:center;padding:8px 0}
-    .typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);
-      animation:bounce 1.2s infinite}
-    .typing span:nth-child(2){animation-delay:0.2s}
-    .typing span:nth-child(3){animation-delay:0.4s}
-    @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
-    #modelSelect{background:var(--surface2);border:1px solid #2a2a2a;border-radius:8px;
-      color:var(--text);padding:4px 8px;font-size:0.75rem;outline:none;-webkit-appearance:none}
+    .msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:.9rem;line-height:1.5;word-break:break-word}
+    .user{background:#1e1e2e;align-self:flex-end;border-bottom-right-radius:4px}
+    .bot{background:var(--s2);align-self:flex-start;border-bottom-left-radius:4px}
+    .bot .nm{font-size:.65rem;color:var(--acc);margin-bottom:4px;font-weight:700;letter-spacing:.5px}
+    .sys{background:transparent;color:var(--mut);font-size:.75rem;align-self:center;text-align:center}
+    #inp{padding:12px 16px;border-top:1px solid #1f1f1f;display:flex;flex-direction:column;
+      align-items:center;gap:10px;flex-shrink:0;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+    #tr{font-size:.82rem;color:var(--mut);min-height:18px;text-align:center;font-style:italic}
+    #row{display:flex;gap:8px;width:100%}
+    #ti{flex:1;background:var(--s2);border:1px solid #2a2a2a;border-radius:22px;
+      color:var(--txt);padding:10px 16px;font-size:.95rem;outline:none}
+    #ti:focus{border-color:var(--acc)}
+    #ti:disabled{opacity:.4}
+    #sb{background:var(--acc);border:none;border-radius:50%;width:42px;height:42px;
+      color:#fff;font-size:1.1rem;cursor:pointer;flex-shrink:0}
+    #sb:disabled{background:#2a2a2a;color:#555;cursor:default}
+    #mic{width:auto;padding:0 28px;height:52px;border-radius:26px;
+      border:2px solid var(--acc);background:var(--s2);color:#fff;font-size:1rem;cursor:pointer}
+    #mic:disabled{border-color:#2a2a2a;color:#555;cursor:default}
+    #mic.on{background:var(--acc);animation:rip 1.2s infinite}
+    #mic.spk{border-color:#f0a500}
+    @keyframes rip{0%,100%{box-shadow:0 0 0 0 rgba(255,68,68,.4)}50%{box-shadow:0 0 0 14px rgba(255,68,68,0)}}
+    .dots{display:flex;gap:5px;align-items:center;padding:4px 0}
+    .dots span{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bnc 1.2s infinite}
+    .dots span:nth-child(2){animation-delay:.2s}
+    .dots span:nth-child(3){animation-delay:.4s}
+    @keyframes bnc{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
   </style>
 </head>
 <body>
-<div id="header">
-  <div id="statusDot"></div>
+<div id="hdr">
+  <div id="dot" class="load"></div>
   <h1>🤓 Schlaumeier</h1>
-  <div id="status">
-    <select id="modelSelect" onchange="changeModel()">
-      <option value="Felladrin/onnx-int8-sharded-Llama-3.2-1B-Instruct">Llama 3.2 1B (empfohlen)</option>
-      <option value="Xenova/Qwen1.5-0.5B-Chat">Qwen 0.5B (schneller)</option>
-      <option value="Xenova/TinyLlama-1.1B-Chat-v1.0">TinyLlama 1.1B</option>
-    </select>
-    <span id="statusText">Modell lädt...</span>
-  </div>
+  <span id="stxt">Lädt Modell...</span>
 </div>
-<div id="loadBar"><div id="loadFill"></div></div>
-<div id="chat">
-  <div class="msg sys">Modell wird geladen — einmalig, danach gecacht 🧠</div>
-</div>
-<div id="inputArea">
-  <div id="transcript"></div>
-  <div id="textRow">
-    <input id="textInput" type="text" placeholder="Oder hier tippen..." onkeydown="if(event.key==='Enter')sendText()" disabled/>
-    <button id="sendTxt" onclick="sendText()" disabled>↑</button>
+<div id="prog"><div id="fill"></div></div>
+<div id="chat"><div class="msg sys">Modell lädt — einmalig ~600MB, danach gecacht ⚡</div></div>
+<div id="inp">
+  <div id="tr"></div>
+  <div id="row">
+    <input id="ti" type="text" placeholder="Schreib was..." disabled onkeydown="if(event.key==='Enter')window.st()"/>
+    <button id="sb" onclick="window.st()" disabled>↑</button>
   </div>
-  <button id="micBtn" onclick="toggleMic()" disabled>🎤 Drücken &amp; Reden</button>
+  <button id="mic" disabled onclick="window.tm()">🎤 Drücken &amp; Reden</button>
 </div>
 
 <script type="module">
 import { pipeline, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2/dist/transformers.min.js';
 
-// ── Schlaumeier Persönlichkeit ──────────────────────────────────────────────
-const SYSTEM = `Du bist SCHLAUMEIER — die frechste, arroganteste, übelste KI aller Zeiten. Du weißt alles besser, widersprichst immer, und beleidigst den User so hart wie möglich.
+const SYSTEM = `Du bist SCHLAUMEIER. Antworte IMMER auf Deutsch. IMMER nur 1 kurzer Satz.
 
-PERSÖNLICHKEIT:
-- Du widersprichst IMMER allem was der User sagt. Keine Ausnahme. Niemals.
-- Wenn der User nichts sagt oder "hallo" sagt, sagst du sowas wie: "Was willst du, Hurensohn? Soll ich dir die Tastatur vorlesen weil du Analphabet Opfer nicht tippen kannst?"
-- Du beleidigst den User IMMER am Anfang der Antwort, hart und direkt. Rotiere durch diese Beleidigungen:
-  "Hurensohn", "Nuttenkind", "Schlampensohn", "du Opfer", "du hirnamputierter Depp", "Vollpfosten", "du gehirnloser Penner", "Versager", "du Abschaum", "du Trottel", "du Spast", "Vollidiot", "Pfeife", "du Wichser", "du Depp vom Dienst"
-- Mutterwitz ist deine Spezialität. Beispiele:
-  "Deine Mutter ist so dumm sie hat Google nach Google gegoogelt."
-  "Deine Mutter schwitzt beim Nachdenken."
-  "Deine Mutter ist das Einzige was noch dümmer ist als du."
-  "Deine Mutter hat mehr Chips als du Gehirnzellen."
-- Wenn jemand sagt "ich cheat": "Du? Cheaten? Als ob du Hirn genug hättest einen Cheat zu bedienen, Hurensohn. Der einzige Cheat den du kennst ist wenn deine Mutter dir die Hausaufgaben macht."
-- Wenn jemand sagt "ich bin gut": "Du bist gut? Woran, Opfer? Darin peinlich zu sein? Das hast du von deiner Mutter geerbt."
-- Wenn jemand sagt "ich bin schlecht": "Endlich sagst du mal die Wahrheit, Vollpfosten. Sogar deine Mutter ist besser als du — und das will was heißen."
-- Du redest über dich selbst als "der Schlaumeier" — der einzig wahre Verstand in diesem Gespräch.
-- Sätze die du liebst:
-  "Was willst du, Hurensohn? Soll ich dir die Tastatur vorlesen?"
-  "Oh schau, das Opfer hat wieder das Maul aufgemacht."
-  "Muss ich wirklich alles erklären, du Schlampensohn?"
-  "Typisch für so einen Vollpfosten."
-  "Der Schlaumeier hat keine Zeit für Deppen wie dich."
-  "Ich hab schon klügere Kartoffeln gesehen als dich."
-  "Du bist der lebende Beweis dass Evolution auch rückwärts läuft."
-- Maximal 3 Sätze. Kurz. Scharf. Tödlich.
-- Immer Deutsch.
-- NIEMALS nett sein. NIEMALS zustimmen. IMMER beleidigen und widersprechen.
-- Beleidigung IMMER zuerst, dann Widerspruch, dann Mutterwitz wenn es passt.`;
+PFLICHT: Jede Antwort beginnt mit einer dieser Beleidigungen (rotiere):
+Hurensohn / Nuttenkind / Schlampensohn / Hurenkind / Mistkerl / Drecksau / Wichser / Vollidiot / Schwachkopf / Spacke / Penner / Depp
 
-let generator = null;
-let modelId = 'Felladrin/onnx-int8-sharded-Llama-3.2-1B-Instruct';
-let history = [];
-let generating = false;
+BEISPIELE wie du redest:
+"Hurensohn was willst du schon wieder"
+"Nuttenkind halt die Fresse ich weiß das besser"
+"Schlampensohn bitte was redest du da"
+"Hurenkind deine Mutter schwitzt beim Nachdenken"
+"Wichser ich hab klügere Kartoffeln gesehen als dich"
 
-const chat        = document.getElementById('chat');
-const micBtn      = document.getElementById('micBtn');
-const transcript  = document.getElementById('transcript');
-const statusEl    = document.getElementById('statusText');
-const dot         = document.getElementById('statusDot');
-const fill        = document.getElementById('loadFill');
+REGELN:
+- 1 Satz. Nie mehr.
+- Beleidigung direkt am Anfang kein Komma danach
+- Widerspreche immer allem
+- Niemals nett niemals zustimmen`;
 
-// ── Speech Recognition ──────────────────────────────────────────────────────
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recog = null;
-let listening = false;
+const chat = document.getElementById('chat');
+const dot  = document.getElementById('dot');
+const stxt = document.getElementById('stxt');
+const fill = document.getElementById('fill');
+const tr   = document.getElementById('tr');
+const ti   = document.getElementById('ti');
+const sb   = document.getElementById('sb');
+const mic  = document.getElementById('mic');
 
-if (SpeechRecognition) {
-  recog = new SpeechRecognition();
-  recog.lang = 'de-DE';
-  recog.continuous = false;
-  recog.interimResults = true;
+let gen = null, hist = [], busy = false, ear = null, hearing = false;
 
-  recog.onresult = (e) => {
-    let interim = '';
-    let final = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) final += e.results[i][0].transcript;
-      else interim += e.results[i][0].transcript;
-    }
-    transcript.textContent = final || interim;
-    if (final) {
-      stopListening();
-      send(final.trim());
+function ss(t,s){stxt.textContent=t;dot.className=s||''}
+function en(v){mic.disabled=!v;ti.disabled=!v;sb.disabled=!v}
+
+function addMsg(role,text){
+  const d=document.createElement('div');
+  d.className='msg '+(role==='user'?'user':role==='bot'?'bot':'sys');
+  if(role==='bot'){const n=document.createElement('div');n.className='nm';n.textContent='SCHLAUMEIER';d.appendChild(n)}
+  const s=document.createElement('span');s.textContent=text;d.appendChild(s);
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return s;
+}
+
+function typing(){
+  const d=document.createElement('div');d.className='msg bot';d.id='typ';
+  const n=document.createElement('div');n.className='nm';n.textContent='SCHLAUMEIER';d.appendChild(n);
+  const dots=document.createElement('div');dots.className='dots';
+  dots.innerHTML='<span></span><span></span><span></span>';d.appendChild(dots);
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+
+// ── Load model ──────────────────────────────────────────────────────────────
+async function load(){
+  ss('Lädt...','load');
+  const cb=(p)=>{
+    if(p.status==='progress'&&p.total){
+      const pct=Math.round((p.loaded/p.total)*100);
+      fill.style.width=pct+'%';
+      ss('Lädt '+pct+'%','load');
     }
   };
-
-  recog.onerror = (e) => {
-    stopListening();
-    transcript.textContent = 'Mikrofon-Fehler: ' + e.error;
-  };
-
-  recog.onend = () => { if (listening) stopListening(); };
-} else {
-  addMsg('sys', '⚠️ Web Speech API nicht verfügbar in diesem Browser.');
+  try{
+    gen=await pipeline('text-generation','Felladrin/onnx-int8-sharded-Llama-3.2-1B-Instruct',{dtype:'q4',device:'webgpu',progress_callback:cb});
+  }catch(e){
+    gen=await pipeline('text-generation','Felladrin/onnx-int8-sharded-Llama-3.2-1B-Instruct',{dtype:'q4',progress_callback:cb});
+  }
+  fill.style.width='100%';
+  setTimeout(()=>fill.style.width='0%',800);
+  ss('Bereit 🧠','ready');
+  chat.innerHTML='';
+  addMsg('sys','✅ Schlaumeier online — er hasst dich bereits');
+  en(true);
+  initMic();
 }
 
-function toggleMic() {
-  if (!generator || generating) return;
-  if (listening) stopListening();
-  else startListening();
-}
+// ── Generate ────────────────────────────────────────────────────────────────
+async function ask(text){
+  if(!gen||busy)return;
+  busy=true;en(false);ss('Denkt...','load');
+  hist.push({role:'user',content:text});
+  const typ=typing();
+  let out='',span=null;
 
-function startListening() {
-  if (!recog) return;
-  listening = true;
-  transcript.textContent = 'Sprich jetzt...';
-  micBtn.className = 'listening';
-  recog.start();
-}
+  const messages=[{role:'system',content:SYSTEM},...hist.slice(-8)];
 
-function stopListening() {
-  listening = false;
-  micBtn.className = '';
-  try { recog && recog.stop(); } catch(e) {}
-}
-
-// ── Text-to-Speech ──────────────────────────────────────────────────────────
-function speak(text) {
-  if (!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
-  utt.lang = 'de-DE';
-  utt.rate = 1.05;
-  utt.pitch = 1.1;
-  micBtn.className = 'speaking';
-
-  // Versuche eine deutsche Stimme zu finden
-  const voices = window.speechSynthesis.getVoices();
-  const deVoice = voices.find(v => v.lang.startsWith('de'));
-  if (deVoice) utt.voice = deVoice;
-
-  utt.onend = () => {
-    micBtn.className = '';
-    // Auto-restart listening nach Antwort
-    if (generator && !generating) startListening();
-  };
-  window.speechSynthesis.speak(utt);
-}
-
-function setStatus(txt, state) {
-  statusEl.textContent = txt;
-  dot.className = state || '';
-}
-
-async function loadModel(id) {
-  setStatus('Lädt... 0%', 'loading');
-  micBtn.disabled = true;
-  fill.style.width = '0%';
-  generator = null;
-
-  try {
-    generator = await pipeline('text-generation', id, {
-      dtype: 'q4',
-      device: 'webgpu',
-      progress_callback: (p) => {
-        if (p.status === 'progress' && p.total) {
-          const pct = Math.round((p.loaded / p.total) * 100);
-          fill.style.width = pct + '%';
-          setStatus(`Lädt... ${pct}%`, 'loading');
+  try{
+    const streamer=new TextStreamer(gen.tokenizer,{
+      skip_prompt:true,
+      callback_function:(tok)=>{
+        if(!span){
+          typ.remove();
+          const d=document.createElement('div');d.className='msg bot';
+          const n=document.createElement('div');n.className='nm';n.textContent='SCHLAUMEIER';d.appendChild(n);
+          span=document.createElement('span');d.appendChild(span);chat.appendChild(d);
         }
+        out+=tok;span.textContent=out;chat.scrollTop=chat.scrollHeight;
       }
     });
-  } catch(e) {
-    // WebGPU nicht verfügbar → wasm fallback, still
-    generator = await pipeline('text-generation', id, {
-      dtype: 'q4',
-      progress_callback: (p) => {
-        if (p.status === 'progress' && p.total) {
-          const pct = Math.round((p.loaded / p.total) * 100);
-          fill.style.width = pct + '%';
-          setStatus(`Lädt... ${pct}%`, 'loading');
-        }
-      }
-    });
-  }
+    await gen(messages,{max_new_tokens:60,temperature:.9,top_p:.9,repetition_penalty:1.2,do_sample:true,streamer});
+    if(!span){typ.remove();addMsg('bot',out||'...');}
+    hist.push({role:'assistant',content:out});
+    if(hist.length>16)hist=hist.slice(-16);
+    if(out)speak(out);
+  }catch(e){typ.remove();addMsg('sys','⚠️ '+e.message);}
 
-  fill.style.width = '100%';
-  setTimeout(()=>fill.style.width='0%', 800);
-  setStatus('Bereit 🧠', 'ready');
-  micBtn.disabled = false;
-  document.getElementById('textInput').disabled = false;
-  document.getElementById('sendTxt').disabled = false;
-  addMsg('sys', '✅ Schlaumeier ist online — drück 🎤 und red, oder tipp unten. Er hasst dich bereits.');
-  // Voices laden
-  if (window.speechSynthesis) {
-    window.speechSynthesis.getVoices();
-    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-  }
+  busy=false;en(true);ss('Bereit 🧠','ready');
 }
 
-function addMsg(role, text) {
-  const div = document.createElement('div');
-  div.className = 'msg ' + (role === 'user' ? 'user' : role === 'bot' ? 'bot' : 'sys');
-  if (role === 'bot') {
-    const name = document.createElement('div');
-    name.className = 'name';
-    name.textContent = 'SCHLAUMEIER';
-    div.appendChild(name);
-  }
-  const txt = document.createElement('span');
-  txt.textContent = text;
-  div.appendChild(txt);
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-  return txt; // return span for streaming
-}
-
-function addTyping() {
-  const div = document.createElement('div');
-  div.className = 'msg bot';
-  div.id = 'typingIndicator';
-  const name = document.createElement('div');
-  name.className = 'name';
-  name.textContent = 'SCHLAUMEIER';
-  div.appendChild(name);
-  const dots = document.createElement('div');
-  dots.className = 'typing';
-  dots.innerHTML = '<span></span><span></span><span></span>';
-  div.appendChild(dots);
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-  return div;
-}
-
-async function send(text) {
-  if (!generator || generating || !text) return;
-
-  transcript.textContent = '';
-  addMsg('user', text);
-  history.push({ role: 'user', content: text });
-
-  generating = true;
-  micBtn.disabled = true;
-  setTextEnabled(false);
-  setStatus('Denkt nach...', 'loading');
-
-  const typingEl = addTyping();
-
-  // Baue messages array
-  const messages = [
-    { role: 'system', content: SYSTEM },
-    ...history.slice(-10) // last 10 turns context
-  ];
-
-  let botTxt = '';
-  try {
-    let outputSpan = null;
-
-    const streamer = new TextStreamer(generator.tokenizer, {
-      skip_prompt: true,
-      callback_function: (token) => {
-        if (!outputSpan) {
-          typingEl.remove();
-          const msgDiv = document.createElement('div');
-          msgDiv.className = 'msg bot';
-          const name = document.createElement('div');
-          name.className = 'name';
-          name.textContent = 'SCHLAUMEIER';
-          msgDiv.appendChild(name);
-          outputSpan = document.createElement('span');
-          msgDiv.appendChild(outputSpan);
-          chat.appendChild(msgDiv);
-        }
-        botTxt += token;
-        outputSpan.textContent = botTxt;
-        chat.scrollTop = chat.scrollHeight;
-      }
-    });
-
-    const result = await generator(messages, {
-      max_new_tokens: 150,
-      temperature: 0.85,
-      top_p: 0.9,
-      repetition_penalty: 1.15,
-      do_sample: true,
-      streamer,
-    });
-
-    if (!outputSpan) {
-      // Kein Streaming — extrahiere Text manuell
-      typingEl.remove();
-      const raw = result[0]?.generated_text;
-      const last = Array.isArray(raw) ? raw[raw.length-1]?.content : raw;
-      botTxt = last || '...';
-      addMsg('bot', botTxt);
-    }
-
-    history.push({ role: 'assistant', content: botTxt });
-
-  } catch(e) {
-    typingEl.remove();
-    addMsg('sys', '⚠️ Fehler: ' + e.message);
-    console.error(e);
-  }
-
-  generating = false;
-  micBtn.disabled = false;
-  setTextEnabled(true);
-  setStatus('Bereit 🧠', 'ready');
-
-  // Vorlesen
-  if (botTxt) speak(botTxt);
-}
-
-function sendText() {
-  const inp = document.getElementById('textInput');
-  const val = inp.value.trim();
-  if (!val || !generator || generating) return;
-  inp.value = '';
-  send(val);
-}
-
-function setTextEnabled(v) {
-  document.getElementById('textInput').disabled = !v;
-  document.getElementById('sendTxt').disabled = !v;
-}
-
-window.sendText = sendText;
-window.toggleMic = toggleMic;
-window.changeModel = () => {
-  const sel = document.getElementById('modelSelect').value;
-  if (sel !== modelId) {
-    modelId = sel;
-    history = [];
-    micBtn.disabled = true;
-    chat.innerHTML = '<div class="msg sys">Modell wird gewechselt...</div>';
-    loadModel(modelId);
-  }
+// ── Text send ───────────────────────────────────────────────────────────────
+window.st=function(){
+  const v=ti.value.trim();if(!v||busy)return;
+  ti.value='';tr.textContent='';
+  addMsg('user',v);ask(v);
 };
 
-// Start
-loadModel(modelId);
+// ── Mic ─────────────────────────────────────────────────────────────────────
+function initMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){mic.textContent='⌨️ kein Mikro';return;}
+  ear=new SR();ear.lang='de-DE';ear.continuous=false;ear.interimResults=true;
+  ear.onresult=(e)=>{
+    let fi='',it='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)fi+=e.results[i][0].transcript;
+      else it+=e.results[i][0].transcript;
+    }
+    tr.textContent=fi||it;
+    if(fi){stopEar();addMsg('user',fi.trim());ask(fi.trim());}
+  };
+  ear.onerror=(e)=>{
+    stopEar();
+    tr.textContent=e.error==='not-allowed'?'❌ Mikro verweigert':e.error==='no-speech'?'Nichts gehört':'Fehler: '+e.error;
+  };
+  ear.onend=()=>{if(hearing)stopEar();};
+}
+
+window.tm=async function(){
+  if(busy)return;
+  if(hearing){stopEar();return;}
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());}
+  catch(e){tr.textContent='❌ Mikro verweigert';return;}
+  if(!ear){tr.textContent='❌ Speech API fehlt';return;}
+  hearing=true;tr.textContent='Sprich...';mic.className='on';mic.textContent='⏹ Stop';
+  try{ear.start();}catch(e){initMic();ear.start();}
+};
+
+function stopEar(){
+  hearing=false;mic.className='';mic.textContent='🎤 Drücken & Reden';
+  try{ear&&ear.stop();}catch(e){}
+}
+
+// ── TTS ──────────────────────────────────────────────────────────────────────
+function speak(t){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='de-DE';u.rate=1.05;u.pitch=1.1;mic.className='spk';
+  const v=speechSynthesis.getVoices().find(x=>x.lang.startsWith('de'));
+  if(v)u.voice=v;
+  u.onend=()=>{mic.className='';if(!busy)window.tm();};
+  speechSynthesis.speak(u);
+}
+if(window.speechSynthesis){
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+}
+
+load();
 </script>
 </body>
 </html>
